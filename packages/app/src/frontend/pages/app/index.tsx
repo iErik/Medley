@@ -14,7 +14,7 @@ import { FriendList } from './friends'
 import { ServerPanel } from './server'
 
 
-const IS_MAC = ElectronIPC.platform() === 'darwin'
+const IS_MAC = ElectronIPC.platform() === 'darwin' || true
 
 type RouteParams = { params: Record<string, any> }
 

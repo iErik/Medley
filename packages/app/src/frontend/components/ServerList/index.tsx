@@ -1,4 +1,9 @@
-import { useEffect, useState, useCallback } from 'react'
+import {
+  useEffect,
+  useState,
+  useCallback,
+  useMemo
+} from 'react'
 
 import { type Server, } from '@store/chat'
 
@@ -24,7 +29,7 @@ import Icon from '@components/Icon'
 
 type TimeoutId = ReturnType<typeof setTimeout>
 
-export const Visibility  = {
+export const Visibility = {
   Hidden: 'hidden',
   Visible: 'visible',
   AutoHide: 'autohide'
@@ -61,8 +66,10 @@ export default function ServerList(props: ServerListProps) {
       props.onToggleVisibility()
   }
 
-  const shouldHide = props.visibility === Visibility.Hidden
-    || (props.visibility === Visibility.AutoHide && !peek)
+  const shouldHide = useMemo(() =>
+    props.visibility === Visibility.Hidden ||
+    (props.visibility === Visibility.AutoHide && !peek),
+  [ props.visibility, peek ])
 
 
   const onMouseMove = useCallback((ev: MouseEvent) => {
@@ -105,7 +112,6 @@ export default function ServerList(props: ServerListProps) {
       onClick={props.onSelectServer.bind(null, server)}
     />)
 
-
   return (
     <Wrapper
       hidden={shouldHide}
@@ -123,7 +129,10 @@ export default function ServerList(props: ServerListProps) {
         { serverBtns }
 
         <If condition={props.showToggle}>
-          <Toggle onClick={handleToggleVisibility}>
+          <Toggle
+            onClick={handleToggleVisibility}
+            active={props.visibility === Visibility.Visible}
+          >
             <Icon icon="SidebarLeft" />
           </Toggle>
         </If>
@@ -331,11 +340,17 @@ const Toggle = styled('button', {
 
   [`& ${Icon}`]: { },
 
-  '&:hover': { background: '$bg300' },
+  '&:hover': {
+    background: '$bg300',
+    border: '2px solid $bg500'
+  },
 
   variants: {
     active: {
-      true: { background: '$bg300' }
+      true: {
+        background: '$bg300',
+        border: '2px solid $bg500'
+      }
     }
   }
 })
