@@ -14,6 +14,8 @@ import { FriendList } from './friends'
 import { ServerPanel } from './server'
 
 
+const IS_MAC = ElectronIPC.platform() === 'darwin'
+
 type RouteParams = { params: Record<string, any> }
 
 const SubRoutes = {
@@ -45,6 +47,7 @@ const SubRoutes = {
 }
 
 
+
 // TODO: Properly set max-width for sidebar slot
 export default function App() {
   const [hideServers, setHideServers] = useState(false)
@@ -54,16 +57,27 @@ export default function App() {
     setHideServers(!hideServers)
   }
 
+  // The structure and behaviour of the layout differs on
+  // macOS because of the positioning of the
+  // "traffic lights" window controls
+  const sidebarVisibility = !hideServers
+    ? 'visible'
+    : IS_MAC
+    ? 'autohide'
+    : 'hidden'
+
   return (
     <Root>
       <Grid>
-        <HeaderbarLeft>
-          <Button onClick={toggleServers}>
-            <Icon
-              icon="ArrowSquareLeft"
-              size={25}
-            />
-          </Button>
+        <HeaderbarLeft macos={IS_MAC}>
+          <If condition={!IS_MAC}>
+            <Button onClick={toggleServers}>
+              <Icon
+                icon="ArrowSquareLeft"
+                size={25}
+              />
+            </Button>
+          </If>
 
           <If condition={!!user}>
             <UserCard user={user} />
@@ -71,14 +85,19 @@ export default function App() {
         </HeaderbarLeft>
 
         <LeftColumn>
-          <ServerSidebar hidden={hideServers} />
+          <ServerSidebar
+            visibility={sidebarVisibility}
+            showToggle={IS_MAC}
+            hidden={hideServers}
+            onToggleVisibility={toggleServers}
+          />
 
           { routeSlotsFor(SubRoutes, 'sidebar') }
         </LeftColumn>
       </Grid>
 
       <Grid>
-        <HeaderbarRight>
+        <HeaderbarRight macos={IS_MAC}>
         </HeaderbarRight>
 
         <RightColumn>
@@ -116,15 +135,26 @@ const HeaderbarLeft = styled(Flexbox, {
   paddingTop: 5,
   gap: 5,
 
-  defaultVariants: {
-    vAlign: 'start',
-    direction: 'row'
-  }
+
+  variants: {
+    macos: {
+      true: {
+        '-webkit-app-region': 'drag',
+        paddingLeft: 80
+      }
+    }
+  },
+
+  defaultVariants: { }
 })
 
 const HeaderbarRight = styled(Flexbox, {
   height: HEADER_HEIGHT,
   padding: 5,
+
+  variants: {
+    macos: { true: { '-webkit-app-region': 'drag', } }
+  },
 
   defaultVariants: {
     vAlign: 'start',
@@ -133,6 +163,7 @@ const HeaderbarRight = styled(Flexbox, {
 })
 
 const LeftColumn = styled(Flexbox, {
+  position: 'relative',
   paddingLeft: 5,
   paddingBottom: 5,
 
@@ -161,5 +192,6 @@ const Button = styled('button', {
   borderRadius: 5,
   flexShrink: 0,
 
+  cursor: 'pointer',
   width: '$serverList',
 })

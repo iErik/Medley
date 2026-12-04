@@ -1,6 +1,13 @@
+import {
+  useEffect,
+  useState,
+  useCallback,
+  useMemo
+} from 'react'
+
 import { type Server, } from '@store/chat'
 
-import { Flexbox } from '@packages/components'
+import { If, Flexbox } from '@packages/components'
 import { styled } from '@stitched'
 
 import Icon from '@components/Icon'
@@ -20,14 +27,83 @@ import Icon from '@components/Icon'
 // 4 - Implement or integrate a tooltip component here for
 // the server/channel buttons
 
+type TimeoutId = ReturnType<typeof setTimeout>
+
+export const Visibility = {
+  Hidden: 'hidden',
+  Visible: 'visible',
+  AutoHide: 'autohide'
+} as const
+
+export type VisibilityKey = keyof typeof Visibility
+export type VisibilityType = typeof Visibility[VisibilityKey]
+
 type ServerListProps = {
   servers: Server[]
+  visibility: VisibilityType
+  showToggle: boolean
+
   onSelectHome: () => any
   onSelectDM: () => any
   onSelectServer: (server: Server) => any
+  onToggleVisibility: () => any
 }
 
+
+const AUTOHIDE_TOLERANCE = 10
+// Delay to hide the sidebar in milliseconds
+const AUTOHIDE_DELAY = 300
+
 export default function ServerList(props: ServerListProps) {
+  const [ peek, setPeek ] = useState(false)
+  const [
+    autohideTimeout,
+    setAutohideTimeout
+  ] = useState<TimeoutId | null>(null)
+
+  const handleToggleVisibility = () => {
+    if (props.onToggleVisibility)
+      props.onToggleVisibility()
+  }
+
+  const shouldHide = useMemo(() =>
+    props.visibility === Visibility.Hidden ||
+    (props.visibility === Visibility.AutoHide && !peek),
+  [ props.visibility, peek ])
+
+
+  const onMouseMove = useCallback((ev: MouseEvent) => {
+    if (props.visibility !== Visibility.AutoHide) {
+      return
+    }
+
+    if (ev.clientX <= AUTOHIDE_TOLERANCE && !peek) {
+      setPeek(true)
+    }
+  }, [ props.visibility, peek ])
+
+  const onMouseLeave = useCallback(() => {
+    setAutohideTimeout(setTimeout(() => {
+      setPeek(false)
+    }, AUTOHIDE_DELAY))
+  }, [ autohideTimeout, setAutohideTimeout ])
+
+  const onMouseEnter = useCallback(() => {
+    if (!autohideTimeout) return
+
+    clearTimeout(autohideTimeout)
+    setAutohideTimeout(null)
+  }, [ autohideTimeout, setAutohideTimeout ])
+
+  useEffect(() => {
+    window.addEventListener('mousemove', onMouseMove)
+
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove)
+    }
+  }, [ onMouseMove ])
+
+
   const serverBtns = props.servers.map(server =>
     <ServerBtn
       key={server._id}
@@ -37,16 +113,31 @@ export default function ServerList(props: ServerListProps) {
     />)
 
   return (
-    <Container column>
-      <ServerBtn
-        name="home"
-        onClick={props.onSelectHome}
-      >
-        <Icon icon="Home" />
-      </ServerBtn>
+    <Wrapper
+      hidden={shouldHide}
+      onMouseLeave={onMouseLeave}
+      onMouseEnter={onMouseEnter}
+    >
+      <Container column>
+        <ServerBtn
+          name="home"
+          onClick={props.onSelectHome}
+        >
+          <Icon icon="Home" />
+        </ServerBtn>
 
-      { serverBtns }
-    </Container>
+        { serverBtns }
+
+        <If condition={props.showToggle}>
+          <Toggle
+            onClick={handleToggleVisibility}
+            active={props.visibility === Visibility.Visible}
+          >
+            <Icon icon="SidebarLeft" />
+          </Toggle>
+        </If>
+      </Container>
+    </Wrapper>
   )
 }
 
@@ -54,16 +145,59 @@ export default function ServerList(props: ServerListProps) {
 / -> Fragments                                            /
 /--------------------------------------------------------*/
 
+const Wrapper = styled('div', {
+  display: 'grid',
+  gridTemplateRows: '1fr',
+  overflow: 'hidden',
+  height: '100%',
+  transition: 'width 300ms ease',
+  zIndex: 10,
+  width: '$serverList',
+
+  marginRight: 2,
+
+  variants: {
+    // Deprecated:
+    hidden: { true: { width: 0 } },
+
+    visibility: {
+      hidden: { width: 0 },
+      visible: { width: 'auto' },
+      autohide: { },
+    },
+
+    autohide: {
+      show: { },
+
+      hide: { }
+    }
+  },
+
+  compoundVariants: [
+    {
+      visibility: 'autohide',
+      autohide: 'show',
+      css: { width: 'auto' }
+    },
+    {
+      visibility: 'autohide',
+      autohide: 'hide',
+      css: { width: 0 }
+    }
+  ]
+})
+
 const Container = styled(Flexbox, {
+  position: 'relative',
   width: '$serverList',
   padding: '$serverListPad',
   gap: 10,
-  marginRight: 2,
+  //marginRight: 2,
 
   borderTopLeftRadius: '$baseRadius',
   borderBottomLeftRadius: '$baseRadius',
 
-  background: '$bg300'
+  background: '$bg300',
 })
 
 const mkBgStyles = (backgroundUrl: string) => ({
@@ -186,4 +320,37 @@ const ServerBtn = (props: {
   )
 }
 
+const Toggle = styled('button', {
+  position: 'absolute',
+  bottom: 2,
+  left: 2,
 
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+
+  background: '$bg500',
+  transition: 'background 300ms ease',
+  flexShrink: 0,
+  borderRadius: 5,
+
+  width: 'calc(100% - 4px)',
+  height: 45,
+
+  [`& ${Icon}`]: { },
+
+  '&:hover': {
+    background: '$bg300',
+    border: '2px solid $bg500'
+  },
+
+  variants: {
+    active: {
+      true: {
+        background: '$bg300',
+        border: '2px solid $bg500'
+      }
+    }
+  }
+})
