@@ -19,6 +19,8 @@
     pkgs = getPkgs system;
   in {
     devShells.default = with pkgs; mkShell {
+      name = "medley";
+
       nativeBuildInputs = [
         pnpm
         nodejs_24
