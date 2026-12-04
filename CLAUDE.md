@@ -76,7 +76,7 @@ Issues are tracked in Linear, team Medley (`MED`), via the Linear MCP. See `docs
 
 ### Triage labels
 
-Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, with `closed` for the `wontfix` role. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
