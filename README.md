@@ -69,7 +69,7 @@ pnpm build-deps
 ##### Step 5 - Run development server
 
 ```bash
-pnpm dev-app
+pnpm dev
 ```
 
 ### Building
