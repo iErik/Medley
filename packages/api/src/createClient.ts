@@ -60,7 +60,7 @@ const createClient = (
   // What is the return type?
   const getCache = () => {
     const serializedState = localStorage
-      .getItem('revoltClientCtx' || 'null')
+      .getItem('revoltClientCtx') || 'null'
     const parsedState = serializedState
       ? JSON.parse(serializedState) as ClientContext
       : { token: '', socket: null }
