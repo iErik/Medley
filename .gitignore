@@ -18,6 +18,7 @@ node_modules/
 !*.env.default
 *.next/
 **/*/dist/
+dist/
 
 packages/api/lib
 packages/app/release
