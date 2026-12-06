@@ -1,33 +1,37 @@
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { app, BrowserWindow, shell } from 'electron'
-import installExtension, {
-  REACT_DEVELOPER_TOOLS,
-  REDUX_DEVTOOLS
-} from 'electron-devtools-installer'
 
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
 
 const IS_MACOS = process.platform === 'darwin'
-
-
 let mainWindow: BrowserWindow | null = null
 
 
 const installExtensions = async () => {
-  const options = {
-    forceDownload: true,
-    loadExtensionOptions: { allowFileAccess: true }
-  }
+  try {
+    const {
+      installExtension,
+      REDUX_DEVTOOLS,
+      REACT_DEVELOPER_TOOLS
+    } = await import('electron-devtools-installer')
 
-  await installExtension([
-    REDUX_DEVTOOLS,
-    REACT_DEVELOPER_TOOLS
-  ], options)
-    .then(name => console.log(`Added Extension: ${name}`))
-    .catch(err => console.log('An error occured: ', err.toString()))
+    const options = {
+      forceDownload: true,
+      loadExtensionOptions: { allowFileAccess: true }
+    }
+
+    const extensions = await installExtension([
+      REDUX_DEVTOOLS,
+      REACT_DEVELOPER_TOOLS
+    ], options)
+
+    console.log('Added extensions: ', extensions
+      .map(n => n.name)
+      .join(', '))
+  } catch (err) {
+    console.error('Failed to install devtools extensions:',
+      err)
+  }
 }
 
 async function createWindow() {
@@ -53,26 +57,19 @@ async function createWindow() {
     },
 
     webPreferences: {
-      //preload: join(__dirname, '../preload/index.cjs'),
-      preload: join(__dirname, './preload.cjs'),
+      preload: join(__dirname, '../preload/index.mjs'),
       experimentalFeatures: true,
       sandbox: false,
     }
   })
 
-  if (import.meta.env.DEV) {
-    const pkg = await import('../../package.json')
-    const url = [
-      'http://',
-      `${pkg.env.HOST || '127.0.0.1'}:`,
-      pkg.env.PORT
-    ].join('')
-
-    mainWindow.loadURL(url)
+  if (process.env.ELECTRON_RENDERER_URL) {
+    mainWindow.loadURL(process.env.ELECTRON_RENDERER_URL)
     mainWindow.webContents.openDevTools()
 
   } else {
-    mainWindow.loadFile(join(__dirname, './index.html'))
+    mainWindow.loadFile(join(
+      __dirname,'../renderer/index.html'))
   }
 
   mainWindow.webContents.on('did-finish-load', () => {
@@ -91,10 +88,14 @@ async function createWindow() {
   })
 }
 
-app.whenReady().then(async () => {
-  await installExtensions()
-  createWindow()
-})
+app.whenReady()
+  .then(async () => {
+    if (!app.isPackaged && import.meta.env.DEV)
+      await installExtensions()
+
+    await createWindow()
+  })
+  .catch(err => console.error('Startup failed: ', err))
 
 app.on('window-all-closed', () => {
   mainWindow = null

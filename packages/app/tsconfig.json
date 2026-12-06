@@ -17,6 +17,9 @@
   "watchOptions": {
     "excludeDirectories": [ "**/node_modules", "dist/*" ]
   },
-  "include": ["src/frontend/**/*"],
+  "include": [
+    "src/frontend/**/*",
+    "electron.vite.config.ts"
+  ],
   "exclude": [ "**/node_modules", "**/dist" ]
 }
