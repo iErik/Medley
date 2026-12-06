@@ -69,7 +69,7 @@ async function createWindow() {
 
   } else {
     mainWindow.loadFile(join(
-      __dirname,'../renderer/index.html'))
+      __dirname, '../renderer/index.html'))
   }
 
   mainWindow.webContents.on('did-finish-load', () => {

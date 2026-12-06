@@ -1,7 +1,7 @@
 # Packages the app with electron-builder. The release
 # workflow runs it once per platform; locally, run
 # `pnpm build`, then `pnpm package:macos` (or
-# `pnpm package:win`, `pnpm:package:linux`). The builds
+# `pnpm package:win`, `pnpm package:linux`). The builds
 # aren't signed
 
 productName: Medley

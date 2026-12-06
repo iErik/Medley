@@ -56,7 +56,7 @@ export default defineConfig({
     plugins: [react(), svgr(), tsconfigPaths()],
     build: {
       // Never inline fonts as dataURLs, which the Content
-      // Securityu Policy blocks.
+      // Security Policy blocks.
       outDir: './dist/renderer',
       assetsInlineLimit: (file: string) =>
         file.endsWith('.woff2') ? false : undefined,
