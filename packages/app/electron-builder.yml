@@ -1,0 +1,50 @@
+# Packages the app with electron-builder. The release
+# workflow runs it once per platform; locally, run
+# `pnpm build`, then `pnpm package:macos` (or
+# `pnpm package:win`, `pnpm:package:linux`). The builds
+# aren't signed
+
+productName: Medley
+appId: org.isidore.Medley
+
+directories:
+  buildResources: resources
+  output: release
+  app: ./
+
+files:
+  - dist/**
+  - package.json
+
+# The release workflow publishes with the GitHub CLI, and
+# there's no auto-update: no update feed or app-update.yml
+publish: null
+
+mac:
+  category: public.app-category.social-networking
+  target: [dmg, zip]
+  icon: ./resources/AppIcon-iOS-Default.png
+  # Ad-hoc signature, no certificate: Apple Silicon won't
+  # run an app without one. No hardened runtime, which
+  # only matters for notarization
+  identity: '-'
+  hardenedRuntime: false
+  artifactName: ${productName}-${version}-mac-${arch}.${ext}
+
+linux:
+  category: Feed
+  target: [AppImage, deb, rpm]
+  icon: resources/AppIcon.icns
+  artifactName: ${productName}-${version}-linux-x64.${ext}
+  syncDesktopName: true
+
+win:
+  target: [nsis, portable]
+  icon: resources/AppIcon.png
+
+nsis:
+  artifactName: ${productName}-${version}-win-${arch}-setup.${ext}
+
+portable:
+  artifactName: >-
+    ${productName}-${version}-win-${arch}-portable.${ext}
