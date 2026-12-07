@@ -18,7 +18,6 @@ import {
   hasPreloadedState
 } from '@utils/redux'
 
-
 import rootSaga from '@store/rootSaga'
 
 import authReducer, {
@@ -32,7 +31,6 @@ import chatReducer, {
 import globalReducer, {
   bonfireListeners as globalBonfireListeners
 } from '@store/global'
-
 
 
 const sagaMiddleware = createSagaMiddleware()

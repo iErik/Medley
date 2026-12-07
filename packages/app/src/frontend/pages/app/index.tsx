@@ -135,7 +135,6 @@ const HeaderbarLeft = styled(Flexbox, {
   paddingTop: 5,
   gap: 5,
 
-
   variants: {
     macos: {
       true: {
@@ -156,10 +155,7 @@ const HeaderbarRight = styled(Flexbox, {
     macos: { true: { '-webkit-app-region': 'drag', } }
   },
 
-  defaultVariants: {
-    vAlign: 'start',
-    direction: 'row'
-  }
+  //defaultVariants: { vAlign: 'start', direction: 'row' }
 })
 
 const LeftColumn = styled(Flexbox, {

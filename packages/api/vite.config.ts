@@ -13,7 +13,6 @@ export default defineConfig(() => ({
   plugins: [ dts({
     root: __dirname,
     bundleTypes: true,
-    rollupTypes: true,
     tsconfigPath: './tsconfig.json'
   }) ],
 
