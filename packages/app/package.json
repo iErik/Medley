@@ -1,7 +1,7 @@
 {
   "name": "medley",
   "productName": "Medley",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A messaging client built for the Revolt platform",
   "homepage": "https://github.com/iErik/Medley#readme",
   "repository": "git+https://github.com/iErik/Medley.git",
